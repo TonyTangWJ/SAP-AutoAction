@@ -1,0 +1,15 @@
+# Python bytecode caches and compiled files
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Local archive data and editor workspace settings
+Archive/
+.vscode/
+
+Z-TMP/
+Z-TEST/
+

@@ -138,7 +138,7 @@ class MultiLevelLogger:
             
             # 主日志文件，使用覆盖写模式 'w'
             log_file = os.path.join(self.main_log_dir, f'{filename}.log')
-            file_handler = SafeFileHandler(log_file, encoding='utf-8', mode='a')
+            file_handler = SafeFileHandler(log_file, encoding='utf-8', mode='w')
             file_handler.setLevel(logging.INFO)
             file_handler.setFormatter(self._get_main_formatter())
             logger.addHandler(file_handler)
@@ -180,13 +180,7 @@ class MultiLevelLogger:
             
             # 错误日志文件，使用覆盖写模式 'w'
             log_file = os.path.join(self.error_log_dir, f'{filename}.log')
-            from logging.handlers import RotatingFileHandler
-            file_handler = RotatingFileHandler(
-                log_file,
-                maxBytes=10*1024*1024,  # 10MB
-                backupCount=5,
-                encoding='utf-8'
-            )
+            file_handler = SafeFileHandler(log_file, encoding='utf-8', mode='w')
             file_handler.setLevel(logging.ERROR)
             file_handler.setFormatter(self._get_error_formatter())
             logger.addHandler(file_handler)

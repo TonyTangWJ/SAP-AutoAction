@@ -1,0 +1,8 @@
+{
+	"output_file": "utils/SAPObjectTree.json",
+	"connection_index": 0,
+	"session_index": 0,
+	"server_names": ["ECC DEV"],
+	"log_directory": "logs",
+	"log_filename": "GetObjectTree"
+}

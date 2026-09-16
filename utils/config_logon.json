@@ -1,0 +1,13 @@
+{
+  "servers": {
+    "ECC DEV": {
+      "connection_name": "ECC DEV",
+      "client": "130",
+      "username": "TANGWENJUN",
+      "password": "Pass,1234!",
+      "language": "ZH"
+    }
+  },
+  "startup_timeout_seconds": 30.0,
+  "poll_interval_seconds": 0.25
+}

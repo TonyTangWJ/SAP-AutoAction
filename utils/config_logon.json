@@ -6,6 +6,20 @@
       "username": "TANGWENJUN",
       "password": "Pass,1234!",
       "language": "ZH"
+    },
+    "海外S4 DEV": {
+      "connection_name": "海外S4 DEV",
+      "client": "100",
+      "username": "wenjun.tang",
+      "password": "Pass,1234!",
+      "language": "ZH"
+    },
+    "ECC QAS": {
+      "connection_name": "ECC QAS",
+      "client": "200",
+      "username": "TANGWENJUN",
+      "password": "Pass,1234!",
+      "language": "ZH"
     }
   },
   "startup_timeout_seconds": 30.0,

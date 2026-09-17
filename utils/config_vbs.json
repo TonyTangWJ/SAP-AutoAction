@@ -1,7 +1,0 @@
-{
-	"task_file": "Template/VBS/Task_VBS.csv",
-	"vbs_directory": "Template/VBS_FILES",
-	"script_host": "cscript.exe",
-	"script_host_arguments": ["//nologo"],
-	"continue_on_error": false
-}

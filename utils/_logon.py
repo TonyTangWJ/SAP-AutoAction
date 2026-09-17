@@ -169,5 +169,9 @@ def logon(server_name: str) -> Any:
 	return SapLogon().logon(server_name)
 
 
-if __name__ == "__main__":
-	logon("ECC DEV")
+def close_connection(session: Any) -> None:
+	"""关闭指定 SAP GUI 会话所属的连接。"""
+	try:
+		session.Parent.CloseConnection()
+	except Exception as error:
+		raise RuntimeError("无法关闭 SAP GUI 连接") from error

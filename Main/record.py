@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import subprocess
 import sys
 import time
 from typing import Any
@@ -23,13 +22,8 @@ except ImportError:
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "utils" / "config_record.json"
-DEFAULT_RECORD_DIRECTORY = PROJECT_ROOT / "Template" / "COM"
-DEFAULT_CSV_DIRECTORY = PROJECT_ROOT / "Template" / "CSV"
-SAP_GUI_SCRIPTS_DIRECTORY = Path(os.environ["APPDATA"]) / "SAP" / "SAP GUI" / "Scripts"
-CONNECTION_INDEX = 0
-SESSION_INDEX = 0
 INPUT_ASSIGNMENT_PATTERN = re.compile(
-	r'findById\("(?P<id>[^"]*/ctxt[^"]+)"\)\.text\s*=\s*"', re.IGNORECASE
+	r'findById\("[^"]*/ctxt(?P<field>[^"]+)"\)\.text\s*=\s*"', re.IGNORECASE
 )
 
 
@@ -40,13 +34,14 @@ class RecordConfig:
 	server_name: str
 	record_directory: Path
 	csv_directory: Path
+	sap_gui_scripts_directory: Path
 
 
-def _resolve_directory(value: str | None, default: Path) -> Path:
-	"""将相对目录按项目根目录解析。"""
-	if not value:
-		return default
-	path = Path(value)
+def _resolve_directory(value: Any, name: str) -> Path:
+	"""解析配置中的目录；相对路径按项目根目录处理。"""
+	if not isinstance(value, str) or not value.strip():
+		raise ValueError(f"config_record.json 必须提供非空 {name}")
+	path = Path(os.path.expandvars(value.strip()))
 	return path if path.is_absolute() else PROJECT_ROOT / path
 
 
@@ -67,10 +62,13 @@ def load_config(config_path: str | Path = DEFAULT_CONFIG_PATH) -> RecordConfig:
 	return RecordConfig(
 		server_name=server_name.strip(),
 		record_directory=_resolve_directory(
-			configuration.get("record_directory"), DEFAULT_RECORD_DIRECTORY
+			configuration.get("record_directory"), "record_directory"
 		),
 		csv_directory=_resolve_directory(
-			configuration.get("csv_directory"), DEFAULT_CSV_DIRECTORY
+			configuration.get("csv_directory"), "csv_directory"
+		),
+		sap_gui_scripts_directory=_resolve_directory(
+			configuration.get("sap_gui_scripts_directory"), "sap_gui_scripts_directory"
 		),
 	)
 
@@ -110,17 +108,13 @@ def _prompt_task_name() -> str | None:
 	return task_name.strip() if task_name and task_name.strip() else None
 
 
-def _sap_gui_is_running() -> bool:
-	"""通过 Windows 进程表判断 SAP GUI 是否仍在运行。"""
-	result = subprocess.run(
-		["tasklist", "/FI", "IMAGENAME eq sapgui.exe", "/FO", "CSV", "/NH"],
-		capture_output=True,
-		text=True,
-		encoding="mbcs",
-		errors="replace",
-		check=False,
-	)
-	return bool(re.search(r'^\s*"sapgui\.exe"\s*,', result.stdout, re.IGNORECASE | re.MULTILINE))
+def _connection_is_open(connection: Any) -> bool:
+	"""检查本次录制所属的 SAP GUI connection 是否仍可访问。"""
+	try:
+		connection.Children.Count
+		return True
+	except Exception:
+		return False
 
 
 def _move_record_file(source: Path, destination: Path) -> None:
@@ -148,13 +142,13 @@ def _input_ids(record_file: Path) -> list[str]:
 	else:
 		content = content_bytes.decode("utf-8", errors="replace")
 	seen: set[str] = set()
-	input_ids: list[str] = []
+	input_fields: list[str] = []
 	for match in INPUT_ASSIGNMENT_PATTERN.finditer(content):
-		input_id = match.group("id")
-		if input_id not in seen:
-			seen.add(input_id)
-			input_ids.append(input_id)
-	return input_ids
+		field_name = match.group("field")
+		if field_name not in seen:
+			seen.add(field_name)
+			input_fields.append(field_name)
+	return input_fields
 
 
 def _write_csv_header(record_file: Path, csv_file: Path) -> None:
@@ -167,28 +161,29 @@ def _write_csv_header(record_file: Path, csv_file: Path) -> None:
 def record(config_path: str | Path = DEFAULT_CONFIG_PATH) -> Path | None:
 	"""登录配置服务器并录制操作；返回 VBS 路径，取消时返回 ``None``。"""
 	config = load_config(config_path)
-	session = logon(config.server_name)
 	task_name = _prompt_task_name()
 	if task_name is None:
 		return None
+	session = logon(config.server_name)
 
 	filename = f"{task_name}.vbs"
 	server_directory_name = config.server_name
 	record_file = config.record_directory / server_directory_name / filename
-	generated_record_file = SAP_GUI_SCRIPTS_DIRECTORY / filename
+	generated_record_file = config.sap_gui_scripts_directory / filename
 	csv_file = config.csv_directory / server_directory_name / f"{Path(filename).stem}.csv"
 	recording_started = False
 	session_closed = False
+	connection = session.Parent
 	try:
 		session.RecordFile = filename
 		session.Record = True
 		recording_started = True
 		print("正在录制 SAP 操作；关闭 SAP GUI 结束录制。")
-		while _sap_gui_is_running():
+		while _connection_is_open(connection):
 			time.sleep(1)
 		session_closed = True
 	finally:
-		if recording_started and not session_closed and _sap_gui_is_running():
+		if recording_started and not session_closed and _connection_is_open(connection):
 			try:
 				session.Record = False
 			except Exception:

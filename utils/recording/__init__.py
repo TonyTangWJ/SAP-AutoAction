@@ -1,0 +1,1 @@
+"""SAP GUI polling-based recording components."""

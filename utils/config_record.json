@@ -1,6 +1,5 @@
 {
 	"server_name": "ECC QAS",
-	"record_directory": "Template/COM",
-	"csv_directory": "Template/CSV",
-	"sap_gui_scripts_directory": "%APPDATA%/SAP/SAP GUI/Scripts"
+	"record_directory": "recordings",
+	"poll_interval_seconds": 1.0
 }

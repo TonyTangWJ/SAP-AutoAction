@@ -47,15 +47,17 @@ class SapLogon:
 		if self._poll_interval_seconds <= 0:
 			raise ValueError("poll_interval_seconds 必须大于 0")
 
-	def logon(self, server_name: str) -> Any:
-		"""启动 SAP Logon，登录配置中的服务器并返回 GUI 会话。"""
+	def logon(self, server_name: str) -> tuple[Any, Any, Any]:
+		"""启动 SAP Logon，登录配置中的服务器并返回 application、连接和会话。"""
 		config = self._load_config(server_name)
 		application = self._get_or_start_application()
 		connection = self._open_connection(application, config.connection_name)
 		session = self._wait_for_session(connection)
 		self._enter_credentials(session, config)
-		session.findById("wnd[0]").maximize()
-		return session
+		main_window = session.findById("wnd[0]")
+		main_window.maximize()
+		main_window.setFocus()
+		return application, connection, session
 
 	def _load_config(self, server_name: str) -> SapLogonConfig:
 		try:
@@ -79,7 +81,7 @@ class SapLogon:
 				client=str(server["client"]),
 				username=configured_username,
 				password=configured_password,
-				language=str(server.get("language", "EN")),
+				language=str(server.get("language", "ZH")),
 			)
 		except KeyError as error:
 			raise ValueError(f"服务器 {server_name} 缺少配置项: {error.args[0]}") from error
@@ -164,14 +166,7 @@ class SapLogon:
 		session.findById("wnd[1]/tbar[0]/btn[0]").press()
 
 
-def logon(server_name: str) -> Any:
-	"""使用默认配置登录 SAP，并返回登录后的 GUI 会话。"""
+def logon(server_name: str) -> tuple[Any, Any, Any]:
+	"""使用默认配置登录 SAP，并返回 application、连接和 GUI 会话。"""
 	return SapLogon().logon(server_name)
 
-
-def close_connection(session: Any) -> None:
-	"""关闭指定 SAP GUI 会话所属的连接。"""
-	try:
-		session.Parent.CloseConnection()
-	except Exception as error:
-		raise RuntimeError("无法关闭 SAP GUI 连接") from error

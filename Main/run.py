@@ -50,7 +50,7 @@ def main() -> int:
 		if not commands:
 			print(f"未找到可执行的 COM 命令: {COMMAND_DIRECTORY}")
 			return 0
-		session = logon(SERVER_NAME)
+		_, _, session = logon(SERVER_NAME)
 	except (FileNotFoundError, RuntimeError, TimeoutError, ValueError) as error:
 		print(f"无法准备 SAP COM 命令执行: {error}", file=sys.stderr)
 		return 1

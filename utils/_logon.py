@@ -116,7 +116,9 @@ class SapLogon:
 		import win32com.client
 
 		sap_gui = win32com.client.GetObject("SAPGUI")
-		return sap_gui.GetScriptingEngine
+		application = win32com.client.Dispatch(sap_gui.GetScriptingEngine)
+		_ = application.Children.Count
+		return application
 
 	@staticmethod
 	def _start_sap_logon() -> None:
@@ -140,7 +142,11 @@ class SapLogon:
 		deadline = time.monotonic() + self._startup_timeout_seconds
 		while time.monotonic() < deadline:
 			if connection.Children.Count:
-				return connection.Children(0)
+				import win32com.client
+
+				session = win32com.client.Dispatch(connection.Children(0))
+				_ = session.findById("wnd[0]")
+				return session
 			time.sleep(self._poll_interval_seconds)
 		raise TimeoutError("SAP 登录窗口打开超时")
 

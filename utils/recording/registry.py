@@ -24,8 +24,9 @@ class SessionRegistry:
 		return tuple(self._records)
 
 	@property
-	def has_open_sessions(self) -> bool:
-		return any(record.state is SessionState.RECORDING for record in self._records_by_runtime_key.values())
+	def has_managed_sessions(self) -> bool:
+		"""Return whether the current scanner snapshot still contains a session."""
+		return bool(self._records_by_runtime_key)
 
 	def discover(self, runtime_session: RuntimeSession) -> SessionRecord:
 		"""Allocate a fresh record ID for a newly visible runtime session."""
@@ -45,7 +46,7 @@ class SessionRegistry:
 			session_name=runtime_session.session_name,
 			connection_reference=runtime_session.connection,
 			session_reference=runtime_session.session,
-			output_file=self._sessions_directory / f"session_{session_seq:04d}.vbs",
+			output_file=self._sessions_directory / f"SAPREC{session_seq:04d}.vbs",
 			state=SessionState.DISCOVERED,
 		)
 		self._records_by_runtime_key[runtime_session.runtime_key] = record

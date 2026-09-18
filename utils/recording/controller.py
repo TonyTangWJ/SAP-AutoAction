@@ -30,16 +30,16 @@ class RecorderController:
 		return self._pipeline.task_directory
 
 	def run(self) -> Path:
-		"""Record until all discovered sessions have naturally closed."""
-		managed_any_session = False
+		"""Record until all discovered SAP GUI connections have closed."""
+		managed_any_connection = False
 		try:
 			while True:
 				delta = self._scanner.scan()
-				if delta.created_sessions:
-					managed_any_session = True
+				if delta.current.connections:
+					managed_any_connection = True
 				self._apply_delta(delta)
 				self._record_active_session_change(delta.current)
-				if managed_any_session and not self._registry.has_open_sessions:
+				if managed_any_connection and not delta.current.connections:
 					break
 				time.sleep(self._poll_interval_seconds)
 		finally:
@@ -54,7 +54,12 @@ class RecorderController:
 			try:
 				self._registry.recorder_for(record).start()
 			except RuntimeError:
-				self._pipeline.timeline("recording_failed", record_id=record.record_id, connection_seq=record.connection_seq)
+				self._pipeline.timeline(
+					"recording_failed",
+					record_id=record.record_id,
+					connection_seq=record.connection_seq,
+					error=record.error,
+				)
 			else:
 				self._pipeline.timeline("recording_started", record_id=record.record_id, connection_seq=record.connection_seq)
 		for runtime_session in delta.closed_sessions:

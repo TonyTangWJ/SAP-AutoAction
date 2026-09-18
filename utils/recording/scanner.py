@@ -58,8 +58,10 @@ class SapRuntimeScanner:
 			for session_index in range(session_count):
 				try:
 					session = connection.Children(session_index)
-					session_key = _string_property(session, "Id", f"session-index-{session_index}")
+					session_key = _string_property(session, "Id", "")
 				except Exception:
+					continue
+				if not session_key:
 					continue
 				runtime_key = f"{connection_key}|{session_key}"
 				sessions[runtime_key] = RuntimeSession(runtime_key, connection_key, connection_name, session_key, connection, session)

@@ -1,5 +1,5 @@
 {
 	"server_name": "ECC QAS",
 	"record_directory": "recordings",
-	"poll_interval_seconds": 1.0
+	"poll_interval_seconds": 0.1
 }

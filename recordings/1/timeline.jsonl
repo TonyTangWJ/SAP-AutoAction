@@ -1,0 +1,5 @@
+{"event": "session_created", "session_id": "SAPREC0001.VBS", "control_id": null}
+{"event": "recording_started", "session_id": "SAPREC0001.VBS", "control_id": null}
+{"event": "active_session_changed", "session_id": "SAPREC0001.VBS", "control_id": null}
+{"event": "recording_stopped", "session_id": "SAPREC0001.VBS", "control_id": null}
+{"event": "session_closed", "session_id": "SAPREC0001.VBS", "control_id": null}

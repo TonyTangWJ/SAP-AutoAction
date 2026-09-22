@@ -12,11 +12,12 @@ from typing import Any, Iterable
 from .models import SessionRecord
 
 
-_ASSIGNMENT_PATTERN = re.compile(r'findById\("(?P<control_id>[^"]+)"\)\.(?P<operation>text|key|selected)\s*=\s*(?P<value>.+)$', re.IGNORECASE)
+_TEXT_ASSIGNMENT_PATTERN = re.compile(r'findById\("[^"]+"\)\.text\s*=\s*(?P<value>.+)$', re.IGNORECASE)
+_CONTROL_PATTERN = re.compile(r'findById\("(?P<control_id>[^"]+)"\)', re.IGNORECASE)
 
 
 def _utc_now() -> str:
-	return datetime.now(timezone.utc).isoformat()
+	return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 class RecordingPipeline:
@@ -30,12 +31,19 @@ class RecordingPipeline:
 		self.sessions_directory.mkdir(exist_ok=True)
 		self._timeline_file.write_text("", encoding="utf-8")
 
-	def timeline(self, event: str, **details: str | int | None) -> None:
-		payload: dict[str, str | int | None] = {"timestamp": _utc_now(), "event": event}
-		payload.update(details)
+	def timeline(self, event: str, record: SessionRecord, control_id: str | None = None) -> None:
+		payload: dict[str, str | None] = {"connection": record.connection, "event": event, "session_id": record.record_id, "control_id": control_id}
 		with self._timeline_file.open("a", encoding="utf-8") as stream:
 			json.dump(payload, stream, ensure_ascii=False)
 			stream.write("\n")
+
+	def control_ids_in(self, vbs_file: Path) -> list[str]:
+		control_ids: list[str] = []
+		for line in self._read_vbs_lines(vbs_file):
+			match = _CONTROL_PATTERN.search(line)
+			if match is not None:
+				control_ids.append(match.group("control_id"))
+		return control_ids
 
 	def finalize(self, records: Iterable[SessionRecord], stop_reason: str) -> None:
 		record_list = list(records)
@@ -43,39 +51,39 @@ class RecordingPipeline:
 		self._write_inputs(record_list)
 
 	def _write_manifest(self, records: list[SessionRecord], stop_reason: str) -> None:
-		connections = {record.connection_seq: {"connection_seq": record.connection_seq, "connection_name": record.connection_name} for record in records}
+		connections = {record.connection: {"connection": record.connection} for record in records}
 		manifest: dict[str, Any] = {
 			"generated_at": _utc_now(), "stop_reason": stop_reason,
 			"statistics": {"sessions_total": len(records), "sessions_failed": sum(record.error is not None for record in records)},
 			"connections": list(connections.values()),
-			"sessions": [{"record_id": record.record_id, "connection_seq": record.connection_seq, "session_seq": record.session_seq, "connection_name": record.connection_name, "runtime_session_name": record.session_name, "vbs_file": str(record.output_file.relative_to(self.task_directory)), "state": record.state.value, "start_time": record.start_time, "end_time": record.end_time, "error": record.error} for record in records],
+			"sessions": [{"record_id": record.record_id, "connection": record.connection, "session_seq": record.session_seq, "runtime_session_name": record.session_name, "vbs_file": str(record.output_file.relative_to(self.task_directory)), "state": record.state.value, "start_time": record.start_time, "end_time": record.end_time, "error": record.error} for record in records],
 		}
 		(self.task_directory / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
 	def _write_inputs(self, records: list[SessionRecord]) -> None:
 		with (self.task_directory / "inputs.csv").open("w", newline="", encoding="utf-8-sig") as stream:
-			writer = csv.DictWriter(stream, fieldnames=("session_id", "transaction", "control_id", "control_type", "operation", "sequence"))
+			writer = csv.DictWriter(stream, fieldnames=("connection", "session_id", "text"))
 			writer.writeheader()
 			for record in records:
 				for row in self._extract_inputs(record):
 					writer.writerow(row)
 
-	def _extract_inputs(self, record: SessionRecord) -> list[dict[str, str | int]]:
-		if not record.output_file.is_file():
-			return []
-		try:
-			content = record.output_file.read_text(encoding="utf-8-sig")
-		except UnicodeDecodeError:
-			content = record.output_file.read_text(encoding="mbcs")
-		transaction = ""
-		rows: list[dict[str, str | int]] = []
-		for line in content.splitlines():
-			match = _ASSIGNMENT_PATTERN.search(line)
+	def _extract_inputs(self, record: SessionRecord) -> list[dict[str, str]]:
+		rows: list[dict[str, str]] = []
+		for line in self._read_vbs_lines(record.output_file):
+			match = _TEXT_ASSIGNMENT_PATTERN.search(line)
 			if match is None:
 				continue
-			control_id = match.group("control_id")
-			operation = match.group("operation").lower()
-			if control_id.lower().endswith("/okcd") and operation == "text":
-				transaction = match.group("value").strip().strip('"')
-			rows.append({"session_id": record.record_id, "transaction": transaction, "control_id": control_id, "control_type": control_id.rsplit("/", 1)[-1][:3], "operation": operation, "sequence": len(rows) + 1})
+			rows.append({"connection": record.connection, "session_id": record.record_id, "text": match.group("value").strip().strip('"')})
 		return rows
+
+	def _read_vbs_lines(self, vbs_file: Path) -> list[str]:
+		if not vbs_file.is_file():
+			return []
+		try:
+			return vbs_file.read_text(encoding="utf-8-sig").splitlines()
+		except UnicodeDecodeError:
+			try:
+				return vbs_file.read_text(encoding="utf-16").splitlines()
+			except UnicodeDecodeError:
+				return vbs_file.read_text(encoding="mbcs").splitlines()

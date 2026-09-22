@@ -16,6 +16,7 @@ class SessionRegistry:
 		self._records_by_runtime_key: dict[str, SessionRecord] = {}
 		self._records: list[SessionRecord] = []
 		self._connection_sequences: dict[str, int] = {}
+		self._session_sequences_by_connection_name: dict[str, int] = {}
 		self._next_connection_sequence = 1
 		self._next_session_sequence = 1
 
@@ -36,17 +37,20 @@ class SessionRegistry:
 			self._connection_sequences[runtime_session.connection_key] = connection_seq
 		session_seq = self._next_session_sequence
 		self._next_session_sequence += 1
+		connection_session_sequence = self._session_sequences_by_connection_name.get(runtime_session.connection_name, 0) + 1
+		self._session_sequences_by_connection_name[runtime_session.connection_name] = connection_session_sequence
 		record = SessionRecord(
-			record_id=f"session_{session_seq:04d}",
+			record_id=f"SAPREC{session_seq:04d}.VBS",
 			connection_seq=connection_seq,
 			session_seq=session_seq,
 			connection_key=runtime_session.connection_key,
 			runtime_key=runtime_session.runtime_key,
 			connection_name=runtime_session.connection_name,
+			connection=f"{runtime_session.connection_name}_{connection_session_sequence:04d}",
 			session_name=runtime_session.session_name,
 			connection_reference=runtime_session.connection,
 			session_reference=runtime_session.session,
-			output_file=self._sessions_directory / f"SAPREC{session_seq:04d}.vbs",
+			output_file=self._sessions_directory / f"SAPREC{session_seq:04d}.VBS",
 			state=SessionState.DISCOVERED,
 		)
 		self._records_by_runtime_key[runtime_session.runtime_key] = record

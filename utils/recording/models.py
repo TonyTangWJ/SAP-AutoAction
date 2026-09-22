@@ -14,9 +14,7 @@ class SessionState(str, Enum):
 	DISCOVERED = "discovered"
 	STARTING = "starting"
 	RECORDING = "recording"
-	STOPPING = "stopping"
 	CLOSED = "closed"
-	FAILED = "failed"
 
 
 @dataclass(frozen=True)
@@ -69,6 +67,7 @@ class SessionRecord:
 	connection_key: str
 	runtime_key: str
 	connection_name: str
+	connection: str
 	session_name: str
 	connection_reference: Any
 	session_reference: Any

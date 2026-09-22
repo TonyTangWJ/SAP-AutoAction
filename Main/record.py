@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sys
 
 try:
@@ -118,6 +119,21 @@ def record(config_path: str | Path = DEFAULT_CONFIG_PATH) -> Path | None:
 	return controller.run()
 
 
+def _move_recording_file(record_directory: Path) -> int:
+	"""Move SAP-generated VBS files into the completed task's sessions directory."""
+	app_data = os.environ.get("APPDATA")
+	if not app_data:
+		raise RuntimeError("未设置 APPDATA，无法定位 SAP GUI Scripts 目录")
+	source_directory = Path(app_data) / "SAP" / "SAP GUI" / "Scripts"
+	target_directory = record_directory / "sessions"
+	target_directory.mkdir(parents=True, exist_ok=True)
+	moved_files = 0
+	for source_file in source_directory.glob("SAPREC*.VBS"):
+		shutil.move(str(source_file), str(target_directory / source_file.name))
+		moved_files += 1
+	return moved_files
+
+
 def main() -> int:
 	"""运行 SAP 操作录制工具。"""
 	try:
@@ -128,6 +144,11 @@ def main() -> int:
 	if record_file is None:
 		print("已取消 SAP 操作录制。")
 	else:
+		try:
+			_move_recording_file(record_file)
+		except (OSError, RuntimeError) as error:
+			print(f"无法移动 SAP 原生录制文件: {error}", file=sys.stderr)
+			return 1
 		print(f"录制完成: {record_file}")
 	return 0
 

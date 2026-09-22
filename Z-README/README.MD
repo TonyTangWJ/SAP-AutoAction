@@ -56,7 +56,7 @@ stateDiagram-v2
 		FAILED --> CLOSED: final cleanup
 ```
 
-Session 的 SAP Runtime ID 只用于单次相邻快照比对，不能作为永久身份。`SessionRegistry` 为每次发现分配新的 `record_id`，例如 `session_0001`、`session_0002`；因此 SAP 重用 Session ID 时仍会产生独立的 VBS 与完整生命周期记录。
+Session 的 SAP Runtime ID 只用于单次相邻快照比对，不能作为永久身份。`SessionRegistry` 为每次发现分配新的 `record_id`，例如 `SAPREC0001.VBS`、`SAPREC0002.VBS`；因此 SAP 重用 Session ID 时仍会产生独立的 VBS 与完整生命周期记录。
 
 录制在至少发现过一个 Connection 后，当前 SAP GUI 中的全部 Connection 都自然关闭时结束。运行过程中新增的 Connection 和 Session 会在下一次扫描时自动纳管。没有显式的用户暂停机制。
 
@@ -109,13 +109,13 @@ recordings/
 	 ├─ timeline.jsonl
 	 ├─ inputs.csv
 	 └─ sessions/
-			├─ SAPREC0001.vbs
-			└─ SAPREC0002.vbs
+			├─ SAPREC0001.VBS
+			└─ SAPREC0002.VBS
 ```
 
 | 文件 | 内容 |
 | --- | --- |
-| `sessions/SAPREC*.vbs` | SAP GUI 原生录制的单 Session VBS。 |
+| `sessions/SAPREC*.VBS` | SAP GUI 原生录制的单 Session VBS。 |
 | `timeline.jsonl` | `session_created`、`recording_started`、`active_session_changed`、`recording_stopped`、`session_closed` 等带 UTC 时间戳事件。 |
 | `manifest.json` | Connection 信息、Session 序列、VBS 映射、状态、时间和失败信息。 |
 | `inputs.csv` | 从 VBS 解析的 `findById(...).text`、`.key`、`.selected` 操作。字段包括 `session_id`、`transaction`、`control_id`、`control_type`、`operation`、`sequence`。 |

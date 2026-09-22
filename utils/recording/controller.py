@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
+import shutil
 import time
 from typing import Any
 
@@ -23,7 +25,12 @@ class RecorderController:
 		self._pipeline = RecordingPipeline(task_directory)
 		self._registry = SessionRegistry(self._pipeline.sessions_directory)
 		self._poll_interval_seconds = poll_interval_seconds
-		self._last_active_runtime_key: str | None = None
+		app_data = os.environ.get("APPDATA")
+		if not app_data:
+			raise RuntimeError("未设置 APPDATA，无法定位 SAP GUI Scripts 目录")
+		self._sap_scripts_directory = Path(app_data) / "SAP" / "SAP GUI" / "Scripts"
+		self._recorded_control_counts: dict[str, int] = {}
+		self._vbs_signatures: dict[str, tuple[int, int]] = {}
 
 	@property
 	def task_directory(self) -> Path:
@@ -38,36 +45,30 @@ class RecorderController:
 				if delta.current.connections:
 					managed_any_connection = True
 				self._apply_delta(delta)
-				self._record_active_session_change(delta.current)
+				self._record_vbs_changes()
 				if managed_any_connection and not delta.current.connections:
 					break
 				time.sleep(self._poll_interval_seconds)
 		finally:
 			self._stop_all_open_sessions()
+			self._move_recording_files()
 			self._pipeline.finalize(self._registry.records, "scope_sessions_ended")
 		return self.task_directory
 
 	def _apply_delta(self, delta: ScanDelta) -> None:
 		for runtime_session in delta.created_sessions:
 			record = self._registry.discover(runtime_session)
-			self._pipeline.timeline("session_created", record_id=record.record_id, connection_seq=record.connection_seq)
+			self._pipeline.timeline("session_created", record)
 			try:
 				self._registry.recorder_for(record).start()
 			except RuntimeError:
-				self._pipeline.timeline(
-					"recording_failed",
-					record_id=record.record_id,
-					connection_seq=record.connection_seq,
-					error=record.error,
-				)
-			else:
-				self._pipeline.timeline("recording_started", record_id=record.record_id, connection_seq=record.connection_seq)
+				self._pipeline.timeline("session_closed", record)
 		for runtime_session in delta.closed_sessions:
 			record = self._registry.close(runtime_session.runtime_key)
 			if record is None:
 				continue
 			self._stop_record(record)
-			self._pipeline.timeline("session_closed", record_id=record.record_id, connection_seq=record.connection_seq)
+			self._pipeline.timeline("session_closed", record)
 
 	def _stop_all_open_sessions(self) -> None:
 		for record in self._registry.records:
@@ -76,18 +77,31 @@ class RecorderController:
 
 	def _stop_record(self, record: SessionRecord) -> None:
 		self._registry.recorder_for(record).stop()
-		self._pipeline.timeline("recording_stopped", record_id=record.record_id, connection_seq=record.connection_seq)
+		self._record_vbs_changes(record)
 
-	def _record_active_session_change(self, snapshot: RuntimeSnapshot) -> None:
-		"""Best-effort active-session tracking; not required for lifecycle control."""
-		try:
-			active_session_id = str(self._application.ActiveSession.Id)
-		except Exception:
-			return
-		active_key = next((runtime_key for runtime_key, session in snapshot.sessions.items() if session.session_name == active_session_id), None)
-		if active_key is None or active_key == self._last_active_runtime_key:
-			return
-		self._last_active_runtime_key = active_key
-		record = next((record for record in self._registry.records if record.runtime_key == active_key), None)
-		if record is not None:
-			self._pipeline.timeline("active_session_changed", record_id=record.record_id, connection_seq=record.connection_seq)
+	def _record_vbs_changes(self, record: SessionRecord | None = None) -> None:
+		records = (record,) if record is not None else self._registry.records
+		for current_record in records:
+			vbs_file = self._sap_scripts_directory / current_record.record_id
+			if not vbs_file.is_file():
+				continue
+			stat = vbs_file.stat()
+			signature = (stat.st_mtime_ns, stat.st_size)
+			if self._vbs_signatures.get(current_record.record_id) == signature:
+				continue
+			control_ids = self._pipeline.control_ids_in(vbs_file)
+			previous_count = self._recorded_control_counts.get(current_record.record_id, 0)
+			new_control_ids = control_ids[previous_count:]
+			if new_control_ids:
+				for control_id in new_control_ids:
+					self._pipeline.timeline("recording", current_record, control_id)
+			else:
+				self._pipeline.timeline("recording", current_record)
+			self._recorded_control_counts[current_record.record_id] = len(control_ids)
+			self._vbs_signatures[current_record.record_id] = signature
+
+	def _move_recording_files(self) -> None:
+		for record in self._registry.records:
+			source_file = self._sap_scripts_directory / record.record_id
+			if source_file.is_file():
+				shutil.move(str(source_file), str(record.output_file))

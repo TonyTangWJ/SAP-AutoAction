@@ -3,21 +3,14 @@
 from __future__ import annotations
 
 import csv
-from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
-from typing import Any, Iterable
 
 from .models import SessionRecord
 
 
-_TEXT_ASSIGNMENT_PATTERN = re.compile(r'findById\("[^"]+"\)\.text\s*=\s*(?P<value>.+)$', re.IGNORECASE)
-_CONTROL_PATTERN = re.compile(r'findById\("(?P<control_id>[^"]+)"\)', re.IGNORECASE)
-
-
-def _utc_now() -> str:
-	return datetime.now(timezone.utc).isoformat(timespec="seconds")
+_VBS_OPERATION_PATTERN = re.compile(r'findById\("(?P<control_id>[^"]+)"\)\.(?P<property>\w+)(?:\s*=\s*|\s+)?(?P<value>.*)$', re.IGNORECASE)
 
 
 class RecordingPipeline:
@@ -31,51 +24,41 @@ class RecordingPipeline:
 		self.sessions_directory.mkdir(exist_ok=True)
 		self._timeline_file.write_text("", encoding="utf-8")
 
-	def timeline(self, event: str, record: SessionRecord, control_id: str | None = None) -> None:
-		payload: dict[str, str | None] = {"connection": record.connection, "event": event, "session_id": record.record_id, "control_id": control_id}
+	def timeline(self, event: str, record: SessionRecord, control_id: str | None = None, property_name: str | None = None, value: str | None = None) -> None:
+		payload: dict[str, str | None] = {"connection": record.connection, "event": event, "session": record.session_name, "control_id": control_id, "property": property_name, "value": value}
 		with self._timeline_file.open("a", encoding="utf-8") as stream:
 			json.dump(payload, stream, ensure_ascii=False)
 			stream.write("\n")
 
-	def control_ids_in(self, vbs_file: Path) -> list[str]:
-		control_ids: list[str] = []
+	def vbs_operations_in(self, vbs_file: Path) -> list[tuple[str, str, str | None]]:
+		operations: list[tuple[str, str, str | None]] = []
 		for line in self._read_vbs_lines(vbs_file):
-			match = _CONTROL_PATTERN.search(line)
+			match = _VBS_OPERATION_PATTERN.search(line)
 			if match is not None:
-				control_ids.append(match.group("control_id"))
-		return control_ids
+				value = match.group("value").strip().strip('"')
+				operations.append((match.group("control_id"), match.group("property"), value or None))
+		return operations
 
-	def finalize(self, records: Iterable[SessionRecord], stop_reason: str) -> None:
-		record_list = list(records)
-		self._write_manifest(record_list, stop_reason)
-		self._write_inputs(record_list)
+	def finalize(self) -> None:
+		self._write_inputs()
 
-	def _write_manifest(self, records: list[SessionRecord], stop_reason: str) -> None:
-		connections = {record.connection: {"connection": record.connection} for record in records}
-		manifest: dict[str, Any] = {
-			"generated_at": _utc_now(), "stop_reason": stop_reason,
-			"statistics": {"sessions_total": len(records), "sessions_failed": sum(record.error is not None for record in records)},
-			"connections": list(connections.values()),
-			"sessions": [{"record_id": record.record_id, "connection": record.connection, "session_seq": record.session_seq, "runtime_session_name": record.session_name, "vbs_file": str(record.output_file.relative_to(self.task_directory)), "state": record.state.value, "start_time": record.start_time, "end_time": record.end_time, "error": record.error} for record in records],
-		}
-		(self.task_directory / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-
-	def _write_inputs(self, records: list[SessionRecord]) -> None:
+	def _write_inputs(self) -> None:
 		with (self.task_directory / "inputs.csv").open("w", newline="", encoding="utf-8-sig") as stream:
-			writer = csv.DictWriter(stream, fieldnames=("connection", "session_id", "text"))
+			writer = csv.DictWriter(stream, fieldnames=("GP", "connection", "control_id", "text"))
 			writer.writeheader()
-			for record in records:
-				for row in self._extract_inputs(record):
-					writer.writerow(row)
+			for line in self._timeline_file.read_text(encoding="utf-8").splitlines():
+				event = json.loads(line)
+				if event.get("property") != "text":
+					continue
+				control_id = event.get("control_id")
+				value = event.get("value")
+				if not isinstance(control_id, str) or not isinstance(value, str):
+					continue
+				writer.writerow({"GP": "0", "connection": event["connection"], "control_id": self._input_control_id(control_id), "text": value})
 
-	def _extract_inputs(self, record: SessionRecord) -> list[dict[str, str]]:
-		rows: list[dict[str, str]] = []
-		for line in self._read_vbs_lines(record.output_file):
-			match = _TEXT_ASSIGNMENT_PATTERN.search(line)
-			if match is None:
-				continue
-			rows.append({"connection": record.connection, "session_id": record.record_id, "text": match.group("value").strip().strip('"')})
-		return rows
+	def _input_control_id(self, control_id: str) -> str:
+		last_segment = control_id.rsplit("/", 1)[-1]
+		return last_segment[4:] if last_segment.startswith("ctxt") else last_segment
 
 	def _read_vbs_lines(self, vbs_file: Path) -> list[str]:
 		if not vbs_file.is_file():

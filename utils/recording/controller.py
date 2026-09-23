@@ -52,7 +52,7 @@ class RecorderController:
 		finally:
 			self._stop_all_open_sessions()
 			self._move_recording_files()
-			self._pipeline.finalize(self._registry.records, "scope_sessions_ended")
+			self._pipeline.finalize()
 		return self.task_directory
 
 	def _apply_delta(self, delta: ScanDelta) -> None:
@@ -89,15 +89,15 @@ class RecorderController:
 			signature = (stat.st_mtime_ns, stat.st_size)
 			if self._vbs_signatures.get(current_record.record_id) == signature:
 				continue
-			control_ids = self._pipeline.control_ids_in(vbs_file)
+			operations = self._pipeline.vbs_operations_in(vbs_file)
 			previous_count = self._recorded_control_counts.get(current_record.record_id, 0)
-			new_control_ids = control_ids[previous_count:]
-			if new_control_ids:
-				for control_id in new_control_ids:
-					self._pipeline.timeline("recording", current_record, control_id)
+			new_operations = operations[previous_count:]
+			if new_operations:
+				for control_id, property_name, value in new_operations:
+					self._pipeline.timeline("recording", current_record, control_id, property_name, value)
 			else:
 				self._pipeline.timeline("recording", current_record)
-			self._recorded_control_counts[current_record.record_id] = len(control_ids)
+			self._recorded_control_counts[current_record.record_id] = len(operations)
 			self._vbs_signatures[current_record.record_id] = signature
 
 	def _move_recording_files(self) -> None:

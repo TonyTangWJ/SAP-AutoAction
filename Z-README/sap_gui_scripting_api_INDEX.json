@@ -1,0 +1,1105 @@
+{
+  "target_file": "Z-README/sap_gui_scripting_api.md",
+  "total_lines": 27526,
+  "sections": [
+    {
+      "section": "1.0",
+      "title": "SAP GUI Scripting API Overview",
+      "page_range": "5-7",
+      "line_start": 219,
+      "line_end": 310
+    },
+    {
+      "section": "1.1",
+      "title": "Requirements and Remarks",
+      "page_range": "8-9",
+      "line_start": 311,
+      "line_end": 384
+    },
+    {
+      "section": "1.2 Summary Table",
+      "title": "Classes Module Description List",
+      "page_range": "10-17",
+      "line_start": 385,
+      "line_end": 1063
+    },
+    {
+      "section": "1.2.x Objects",
+      "title": "API Object Classes (75 objects)",
+      "count": 75,
+      "objects": [
+        {
+          "sec": "1.2.1",
+          "name": "GuiAbapEditor Object",
+          "page": "17",
+          "start_line": 1064,
+          "end_line": 2688,
+          "description": "The GuiAbapEditor object represents the new ABAP editor control available as of SAP_BASIS release 6.20 (see also SAP Note 930742). GuiAbapEditor extends GuiShell.",
+          "subsections": {
+            "Methods": 1070,
+            "Properties": 2578
+          }
+        },
+        {
+          "sec": "1.2.2",
+          "name": "GuiApoGrid Object",
+          "page": "31",
+          "start_line": 2689,
+          "end_line": 3307,
+          "description": "The GuiApoGrid is an object specifically created for SAP SCM applications. It implements a planning board, which is similar to a GuiGridView control. GuiApoGrid extends GuiShell.",
+          "subsections": {
+            "Remarks": 2695,
+            "Example": 2707,
+            "Methods": 2712,
+            "Properties": 3038
+          }
+        },
+        {
+          "sec": "1.2.3",
+          "name": "GuiApplication Object",
+          "page": "38",
+          "start_line": 3308,
+          "end_line": 4199,
+          "description": "",
+          "subsections": {
+            "Description": 3310,
+            "Remarks": 3323,
+            "Example": 3333,
+            "Methods": 3379,
+            "Properties": 3610,
+            "Events": 3830,
+            "Connection Strings": 3984,
+            "Simple Connection Strings": 3995,
+            "SAP Routers": 4049,
+            "Message Servers and Logon Groups": 4094,
+            "Symbolic System Names": 4145,
+            "Formal Syntax": 4173
+          }
+        },
+        {
+          "sec": "1.2.4",
+          "name": "GuiBarChart Object",
+          "page": "48",
+          "start_line": 4200,
+          "end_line": 4461,
+          "description": "SAP GUI Scripting API 48 PUBLIC",
+          "subsections": {
+            "Description": 4205,
+            "Example": 4213,
+            "Methods": 4215,
+            "Properties": 4340
+          }
+        },
+        {
+          "sec": "1.2.5",
+          "name": "GuiBox Object",
+          "page": "53",
+          "start_line": 4462,
+          "end_line": 4603,
+          "description": "",
+          "subsections": {
+            "Description": 4464,
+            "Methods": 4472,
+            "Properties": 4491
+          }
+        },
+        {
+          "sec": "1.2.6",
+          "name": "GuiButton Object",
+          "page": "54",
+          "start_line": 4604,
+          "end_line": 4795,
+          "description": "SAP GUI Scripting API 54 PUBLIC",
+          "subsections": {
+            "Description": 4609,
+            "Methods": 4619,
+            "Properties": 4655
+          }
+        },
+        {
+          "sec": "1.2.7",
+          "name": "GuiCalendar Object",
+          "page": "57",
+          "start_line": 4796,
+          "end_line": 5363,
+          "description": "",
+          "subsections": {
+            "Description": 4798,
+            "Example": 4804,
+            "Methods": 4809,
+            "Properties": 5124
+          }
+        },
+        {
+          "sec": "1.2.8",
+          "name": "GuiChart Object",
+          "page": "63",
+          "start_line": 5364,
+          "end_line": 5622,
+          "description": "",
+          "subsections": {
+            "Description": 5366,
+            "Example": 5375,
+            "Methods": 5377,
+            "Properties": 5512
+          }
+        },
+        {
+          "sec": "1.2.9",
+          "name": "GuiCheckBox Object",
+          "page": "67",
+          "start_line": 5623,
+          "end_line": 5934,
+          "description": "",
+          "subsections": {
+            "Description": 5625,
+            "Methods": 5631,
+            "Properties": 5709
+          }
+        },
+        {
+          "sec": "1.2.10",
+          "name": "GuiCollection Collection",
+          "page": "70",
+          "start_line": 5935,
+          "end_line": 6087,
+          "description": "",
+          "subsections": {
+            "Description": 5937,
+            "Methods": 5950,
+            "Properties": 6011
+          }
+        },
+        {
+          "sec": "1.2.11",
+          "name": "GuiColorSelector Object",
+          "page": "72",
+          "start_line": 6088,
+          "end_line": 6273,
+          "description": "",
+          "subsections": {
+            "Description": 6090,
+            "Example": 6094,
+            "Methods": 6099,
+            "Properties": 6163
+          }
+        },
+        {
+          "sec": "1.2.12",
+          "name": "GuiComboBox Object",
+          "page": "75",
+          "start_line": 6274,
+          "end_line": 6619,
+          "description": "",
+          "subsections": {
+            "Description": 6276,
+            "Methods": 6290,
+            "Properties": 6322
+          }
+        },
+        {
+          "sec": "1.2.13",
+          "name": "GuiComboBoxControl Object",
+          "page": "79",
+          "start_line": 6620,
+          "end_line": 6880,
+          "description": "",
+          "subsections": {
+            "Methods": 6622,
+            "Properties": 6682
+          }
+        },
+        {
+          "sec": "1.2.14",
+          "name": "GuiComboBoxEntry Object",
+          "page": "81",
+          "start_line": 6881,
+          "end_line": 6921,
+          "description": "",
+          "subsections": {
+            "Description": 6883,
+            "Properties": 6890
+          }
+        },
+        {
+          "sec": "1.2.15",
+          "name": "GuiComponent Object",
+          "page": "82",
+          "start_line": 6922,
+          "end_line": 7022,
+          "description": "",
+          "subsections": {
+            "Description": 6924,
+            "Properties": 6930
+          }
+        },
+        {
+          "sec": "1.2.16",
+          "name": "GuiComponentCollection Collection",
+          "page": "83",
+          "start_line": 7023,
+          "end_line": 7156,
+          "description": "",
+          "subsections": {
+            "Description": 7025,
+            "Methods": 7034,
+            "Properties": 7084
+          }
+        },
+        {
+          "sec": "1.2.17",
+          "name": "GuiConnection Object",
+          "page": "85",
+          "start_line": 7157,
+          "end_line": 7337,
+          "description": "",
+          "subsections": {
+            "Description": 7159,
+            "Remarks": 7169,
+            "Methods": 7183,
+            "Properties": 7224
+          }
+        },
+        {
+          "sec": "1.2.18",
+          "name": "GuiContainer Object",
+          "page": "87",
+          "start_line": 7338,
+          "end_line": 7424,
+          "description": "",
+          "subsections": {
+            "Description": 7340,
+            "Methods": 7348,
+            "Properties": 7383
+          }
+        },
+        {
+          "sec": "1.2.19",
+          "name": "GuiContainerShell Object",
+          "page": "88",
+          "start_line": 7425,
+          "end_line": 7574,
+          "description": "",
+          "subsections": {
+            "Description": 7427,
+            "Methods": 7433,
+            "Properties": 7472
+          }
+        },
+        {
+          "sec": "1.2.20",
+          "name": "GuiCTextField Object",
+          "page": "90",
+          "start_line": 7575,
+          "end_line": 7757,
+          "description": "",
+          "subsections": {
+            "Description": 7577,
+            "Example": 7589,
+            "Methods": 7597,
+            "Properties": 7617
+          }
+        },
+        {
+          "sec": "1.2.21",
+          "name": "GuiCustomControl Object",
+          "page": "92",
+          "start_line": 7758,
+          "end_line": 7931,
+          "description": "",
+          "subsections": {
+            "Description": 7760,
+            "Methods": 7773,
+            "Properties": 7809
+          }
+        },
+        {
+          "sec": "1.2.22",
+          "name": "GuiDialogShell Object",
+          "page": "95",
+          "start_line": 7932,
+          "end_line": 8098,
+          "description": "",
+          "subsections": {
+            "Description": 7934,
+            "Example": 7942,
+            "Methods": 7944,
+            "Properties": 7997
+          }
+        },
+        {
+          "sec": "1.2.23",
+          "name": "GuiDockShell Object",
+          "page": "97",
+          "start_line": 8099,
+          "end_line": 8277,
+          "description": "",
+          "subsections": {
+            "Description": 8101,
+            "Methods": 8109,
+            "Properties": 8152
+          }
+        },
+        {
+          "sec": "1.2.24",
+          "name": "GuiEAIViewer2D Object",
+          "page": "100",
+          "start_line": 8278,
+          "end_line": 8500,
+          "description": "",
+          "subsections": {
+            "Description": 8280,
+            "Methods": 8290,
+            "Properties": 8347
+          }
+        },
+        {
+          "sec": "1.2.25",
+          "name": "GuiEAIViewer3D Object",
+          "page": "102",
+          "start_line": 8501,
+          "end_line": 8674,
+          "description": "The GuiEAIViewer3D control is used to view 3-dimensional graphic images in the SAP system. GuiEAIViewer3D extends the GuiShell Object .",
+          "subsections": {
+            "Methods": 8507,
+            "Properties": 8561
+          }
+        },
+        {
+          "sec": "1.2.26",
+          "name": "GuiEnum Object",
+          "page": "105",
+          "start_line": 8675,
+          "end_line": 8701,
+          "description": "",
+          "subsections": {
+            "Methods": 8677
+          }
+        },
+        {
+          "sec": "1.2.27",
+          "name": "GuiFrameWindow Object",
+          "page": "105",
+          "start_line": 8702,
+          "end_line": 9373,
+          "description": "",
+          "subsections": {
+            "Description": 8704,
+            "Methods": 8717,
+            "Properties": 9163
+          }
+        },
+        {
+          "sec": "1.2.28",
+          "name": "GuiGOSShell Object",
+          "page": "112",
+          "start_line": 9374,
+          "end_line": 9516,
+          "description": "",
+          "subsections": {
+            "Description": 9376,
+            "Example": 9382,
+            "Methods": 9387,
+            "Properties": 9423
+          }
+        },
+        {
+          "sec": "1.2.29",
+          "name": "GuiGraphAdapt Object",
+          "page": "114",
+          "start_line": 9517,
+          "end_line": 9702,
+          "description": "",
+          "subsections": {
+            "Description": 9519,
+            "Remarks": 9528,
+            "Methods": 9542,
+            "Properties": 9592
+          }
+        },
+        {
+          "sec": "1.2.30",
+          "name": "GuiGridView Object",
+          "page": "117",
+          "start_line": 9703,
+          "end_line": 11506,
+          "description": "",
+          "subsections": {
+            "Description": 9705,
+            "Example": 9711,
+            "Methods": 9716,
+            "Properties": 11183
+          }
+        },
+        {
+          "sec": "1.2.31",
+          "name": "GuiHTMLViewer Object",
+          "page": "133",
+          "start_line": 11507,
+          "end_line": 11832,
+          "description": "SAP GUI Scripting API PUBLIC 133",
+          "subsections": {
+            "Description": 11512,
+            "Methods": 11518,
+            "Properties": 11713
+          }
+        },
+        {
+          "sec": "1.2.32",
+          "name": "GuiInputFieldControl Object",
+          "page": "137",
+          "start_line": 11833,
+          "end_line": 12110,
+          "description": "",
+          "subsections": {
+            "Methods": 11835,
+            "Properties": 11899
+          }
+        },
+        {
+          "sec": "1.2.33",
+          "name": "GuiLabel Object",
+          "page": "140",
+          "start_line": 12111,
+          "end_line": 12883,
+          "description": "",
+          "subsections": {
+            "Description": 12113,
+            "Methods": 12122,
+            "Properties": 12602
+          }
+        },
+        {
+          "sec": "1.2.34",
+          "name": "GuiMainWindow Object",
+          "page": "148",
+          "start_line": 12884,
+          "end_line": 13243,
+          "description": "",
+          "subsections": {
+            "Description": 12886,
+            "Methods": 12895,
+            "Table GUI_FKEY": 13048,
+            "Properties": 13052
+          }
+        },
+        {
+          "sec": "1.2.34.1",
+          "name": "Table GUI_FKEY",
+          "page": "152",
+          "start_line": 13244,
+          "end_line": 13389,
+          "description": "VKey Keyboard Combination 00 Enter 01 F1",
+          "subsections": {}
+        },
+        {
+          "sec": "1.2.35",
+          "name": "GuiMap Object",
+          "page": "154",
+          "start_line": 13390,
+          "end_line": 13563,
+          "description": "",
+          "subsections": {
+            "Description": 13392,
+            "Methods": 13396,
+            "Properties": 13450
+          }
+        },
+        {
+          "sec": "1.2.36",
+          "name": "GuiMenu Object",
+          "page": "157",
+          "start_line": 13564,
+          "end_line": 13690,
+          "description": "",
+          "subsections": {
+            "Description": 13566,
+            "Methods": 13574,
+            "Properties": 13620
+          }
+        },
+        {
+          "sec": "1.2.37",
+          "name": "GuiMenubar Object",
+          "page": "158",
+          "start_line": 13691,
+          "end_line": 13815,
+          "description": "",
+          "subsections": {
+            "Description": 13693,
+            "Methods": 13702,
+            "Properties": 13738
+          }
+        },
+        {
+          "sec": "1.2.38",
+          "name": "GuiMessageWindow",
+          "page": "160",
+          "start_line": 13816,
+          "end_line": 14045,
+          "description": "GuiMessageWindow objects are used to display success, warning and error messages raised by ABAP applications when the respective options in the SAP GUI options dialog are activated",
+          "subsections": {
+            "Methods": 13831,
+            "Properties": 13848
+          }
+        },
+        {
+          "sec": "1.2.39",
+          "name": "GuiModalWindow Object",
+          "page": "163",
+          "start_line": 14046,
+          "end_line": 14300,
+          "description": "",
+          "subsections": {
+            "Description": 14048,
+            "Methods": 14054,
+            "Properties": 14141
+          }
+        },
+        {
+          "sec": "1.2.40",
+          "name": "GuiNetChart Object",
+          "page": "166",
+          "start_line": 14301,
+          "end_line": 14549,
+          "description": "",
+          "subsections": {
+            "Description": 14303,
+            "Methods": 14311,
+            "Properties": 14420
+          }
+        },
+        {
+          "sec": "1.2.41",
+          "name": "GuiOfficeIntegration Object",
+          "page": "169",
+          "start_line": 14550,
+          "end_line": 14851,
+          "description": "",
+          "subsections": {
+            "Methods": 14552,
+            "Properties": 14717
+          }
+        },
+        {
+          "sec": "1.2.42",
+          "name": "GuiOkCodeField Object",
+          "page": "172",
+          "start_line": 14852,
+          "end_line": 14980,
+          "description": "",
+          "subsections": {
+            "Description": 14854,
+            "Example": 14864,
+            "Methods": 14869,
+            "Properties": 14896
+          }
+        },
+        {
+          "sec": "1.2.43",
+          "name": "GuiPasswordField Object",
+          "page": "174",
+          "start_line": 14981,
+          "end_line": 15150,
+          "description": "",
+          "subsections": {
+            "Description": 14983,
+            "Methods": 15004,
+            "Properties": 15024
+          }
+        },
+        {
+          "sec": "1.2.44",
+          "name": "GuiPicture Object",
+          "page": "176",
+          "start_line": 15151,
+          "end_line": 15528,
+          "description": "",
+          "subsections": {
+            "Description": 15153,
+            "Methods": 15159,
+            "Properties": 15323
+          }
+        },
+        {
+          "sec": "1.2.45",
+          "name": "GuiRadioButton Object",
+          "page": "180",
+          "start_line": 15529,
+          "end_line": 15807,
+          "description": "",
+          "subsections": {
+            "Description": 15531,
+            "Methods": 15540,
+            "Properties": 15573
+          }
+        },
+        {
+          "sec": "1.2.46",
+          "name": "GuiSapChart Object",
+          "page": "184",
+          "start_line": 15808,
+          "end_line": 15976,
+          "description": "",
+          "subsections": {
+            "Description": 15810,
+            "Methods": 15816,
+            "Properties": 15866
+          }
+        },
+        {
+          "sec": "1.2.47",
+          "name": "GuiScrollbar Object",
+          "page": "186",
+          "start_line": 15977,
+          "end_line": 16045,
+          "description": "",
+          "subsections": {
+            "Description": 15979,
+            "Properties": 15983
+          }
+        },
+        {
+          "sec": "1.2.48",
+          "name": "GuiScrollContainer Object",
+          "page": "187",
+          "start_line": 16046,
+          "end_line": 16206,
+          "description": "",
+          "subsections": {
+            "Description": 16048,
+            "Methods": 16058,
+            "Properties": 16097
+          }
+        },
+        {
+          "sec": "1.2.49",
+          "name": "GuiSession Object",
+          "page": "189",
+          "start_line": 16207,
+          "end_line": 17539,
+          "description": "",
+          "subsections": {
+            "Description": 16209,
+            "Remarks": 16219,
+            "Methods": 16235,
+            "Properties": 16668,
+            "Events": 17084
+          }
+        },
+        {
+          "sec": "1.2.50",
+          "name": "GuiSessionInfo Object",
+          "page": "203",
+          "start_line": 17540,
+          "end_line": 17935,
+          "description": "",
+          "subsections": {
+            "Description": 17542,
+            "Properties": 17553
+          }
+        },
+        {
+          "sec": "1.2.51",
+          "name": "GuiShell Object",
+          "page": "207",
+          "start_line": 17936,
+          "end_line": 18190,
+          "description": "",
+          "subsections": {
+            "Description": 17938,
+            "Methods": 17944,
+            "Properties": 18031
+          }
+        },
+        {
+          "sec": "1.2.52",
+          "name": "GuiSimpleContainer Object",
+          "page": "210",
+          "start_line": 18191,
+          "end_line": 18494,
+          "description": "",
+          "subsections": {
+            "Description": 18193,
+            "Methods": 18201,
+            "Properties": 18280
+          }
+        },
+        {
+          "sec": "1.2.53",
+          "name": "GuiSplit Object",
+          "page": "213",
+          "start_line": 18495,
+          "end_line": 18828,
+          "description": "",
+          "subsections": {
+            "Description": 18497,
+            "Methods": 18504,
+            "Properties": 18658
+          }
+        },
+        {
+          "sec": "1.2.54",
+          "name": "GuiSplitterContainer Object",
+          "page": "217",
+          "start_line": 18829,
+          "end_line": 19003,
+          "description": "",
+          "subsections": {
+            "Description": 18831,
+            "Methods": 18839,
+            "Properties": 18893
+          }
+        },
+        {
+          "sec": "1.2.55",
+          "name": "GuiStage Object",
+          "page": "219",
+          "start_line": 19004,
+          "end_line": 19203,
+          "description": "",
+          "subsections": {
+            "Description": 19006,
+            "Methods": 19013,
+            "Properties": 19093
+          }
+        },
+        {
+          "sec": "1.2.56",
+          "name": "GuiStatusbar Object",
+          "page": "222",
+          "start_line": 19204,
+          "end_line": 19586,
+          "description": "",
+          "subsections": {
+            "Description": 19206,
+            "Methods": 19216,
+            "Properties": 19310
+          }
+        },
+        {
+          "sec": "1.2.57",
+          "name": "GuiStatusBarLink",
+          "page": "227",
+          "start_line": 19587,
+          "end_line": 19710,
+          "description": "GuiStatusbarLink represents a so-called service request link that can optionally be displayed in the GuiStatusBar by an application. Clicking such a link executes an application sp",
+          "subsections": {
+            "Methods": 19599,
+            "Properties": 19622
+          }
+        },
+        {
+          "sec": "1.2.58",
+          "name": "GuiStatusPane Object",
+          "page": "228",
+          "start_line": 19711,
+          "end_line": 19846,
+          "description": "The parent of the GuiStatusPane objects is the status bar (see also GuiStatusbar Object ). The GuiStatusPane objects reflect the individual areas of the status bar, for example \"pa",
+          "subsections": {
+            "Methods": 19726,
+            "Properties": 19743
+          }
+        },
+        {
+          "sec": "1.2.59",
+          "name": "GuiTab Object",
+          "page": "230",
+          "start_line": 19847,
+          "end_line": 20007,
+          "description": "",
+          "subsections": {
+            "Description": 19849,
+            "Methods": 19858,
+            "Properties": 19917
+          }
+        },
+        {
+          "sec": "1.2.60",
+          "name": "GuiTableColumn Collection",
+          "page": "232",
+          "start_line": 20008,
+          "end_line": 20185,
+          "description": "",
+          "subsections": {
+            "Description": 20010,
+            "Methods": 20017,
+            "Properties": 20067
+          }
+        },
+        {
+          "sec": "1.2.61",
+          "name": "GuiTableControl Object",
+          "page": "234",
+          "start_line": 20186,
+          "end_line": 20613,
+          "description": "",
+          "subsections": {
+            "Description": 20188,
+            "Methods": 20199,
+            "Properties": 20349
+          }
+        },
+        {
+          "sec": "1.2.62",
+          "name": "GuiTableRow Collection",
+          "page": "239",
+          "start_line": 20614,
+          "end_line": 20748,
+          "description": "",
+          "subsections": {
+            "Description": 20616,
+            "Methods": 20620,
+            "Properties": 20673
+          }
+        },
+        {
+          "sec": "1.2.63",
+          "name": "GuiTabStrip Object",
+          "page": "240",
+          "start_line": 20749,
+          "end_line": 20969,
+          "description": "",
+          "subsections": {
+            "Description": 20751,
+            "Example": 20760,
+            "Methods": 20772,
+            "Properties": 20815
+          }
+        },
+        {
+          "sec": "1.2.64",
+          "name": "GuiTextedit Object",
+          "page": "244",
+          "start_line": 20970,
+          "end_line": 21520,
+          "description": "",
+          "subsections": {
+            "Description": 20972,
+            "Methods": 20980,
+            "Properties": 21248
+          }
+        },
+        {
+          "sec": "1.2.65",
+          "name": "GuiTextField",
+          "page": "250",
+          "start_line": 21521,
+          "end_line": 21907,
+          "description": "",
+          "subsections": {
+            "Description": 21523,
+            "Methods": 21529,
+            "Properties": 21607
+          }
+        },
+        {
+          "sec": "1.2.66",
+          "name": "GuiTitlebar Object",
+          "page": "254",
+          "start_line": 21908,
+          "end_line": 22027,
+          "description": "",
+          "subsections": {
+            "Description": 21910,
+            "Remarks": 21916,
+            "Methods": 21920,
+            "Properties": 21963
+          }
+        },
+        {
+          "sec": "1.2.67",
+          "name": "GuiToolbar Object",
+          "page": "256",
+          "start_line": 22028,
+          "end_line": 22235,
+          "description": "",
+          "subsections": {
+            "Description": 22030,
+            "Methods": 22119,
+            "Properties": 22158
+          }
+        },
+        {
+          "sec": "1.2.68",
+          "name": "GuiToolbarControl",
+          "page": "258",
+          "start_line": 22236,
+          "end_line": 22569,
+          "description": "GuiToolbarControl extends the GuiShell Object . SAP GUI Scripting API 258 PUBLIC",
+          "subsections": {
+            "Description": 22243,
+            "Methods": 22245,
+            "Properties": 22439
+          }
+        },
+        {
+          "sec": "1.2.69",
+          "name": "GuiTree Object",
+          "page": "263",
+          "start_line": 22570,
+          "end_line": 23835,
+          "description": "",
+          "subsections": {
+            "Example": 22572,
+            "Methods": 22594,
+            "Properties": 23641
+          }
+        },
+        {
+          "sec": "1.2.70",
+          "name": "GuiUserArea Object",
+          "page": "276",
+          "start_line": 23836,
+          "end_line": 24054,
+          "description": "",
+          "subsections": {
+            "Description": 23838,
+            "Methods": 23853,
+            "Properties": 23946
+          }
+        },
+        {
+          "sec": "1.2.71",
+          "name": "GuiUtils Object",
+          "page": "279",
+          "start_line": 24055,
+          "end_line": 24338,
+          "description": "",
+          "subsections": {
+            "Methods": 24057,
+            "Properties": 24170
+          }
+        },
+        {
+          "sec": "1.2.72",
+          "name": "GuiVComponent Object",
+          "page": "281",
+          "start_line": 24339,
+          "end_line": 24785,
+          "description": "The GuiVComponent interface is exposed by all visual objects, such as windows, buttons or text fields. Like GuiComponent, it is an abstract interface. Any object supporting the Gui",
+          "subsections": {
+            "Methods": 24350,
+            "Properties": 24572
+          }
+        },
+        {
+          "sec": "1.2.73",
+          "name": "GuiVContainer Object",
+          "page": "286",
+          "start_line": 24786,
+          "end_line": 25035,
+          "description": "",
+          "subsections": {
+            "Description": 24788,
+            "Methods": 24798,
+            "Properties": 24942
+          }
+        },
+        {
+          "sec": "1.2.74",
+          "name": "GuiVHViewSwitch Object",
+          "page": "288",
+          "start_line": 25036,
+          "end_line": 25176,
+          "description": "",
+          "subsections": {
+            "Description": 25038,
+            "Methods": 25074,
+            "Properties": 25092
+          }
+        }
+      ]
+    },
+    {
+      "section": "1.3",
+      "title": "Events",
+      "page_range": "291-296",
+      "line_start": 25177,
+      "line_end": 25666
+    },
+    {
+      "section": "1.4",
+      "title": "Enumerations",
+      "page_range": "297-316",
+      "line_start": 25667,
+      "line_end": 27176,
+      "items": [
+        {
+          "sec": "1.4.1",
+          "name": "GuiComponentType",
+          "line": 25669,
+          "page": "297"
+        },
+        {
+          "sec": "1.4.2",
+          "name": "GuiErrorType",
+          "line": 25782,
+          "page": "298"
+        },
+        {
+          "sec": "1.4.3",
+          "name": "GuiEventType",
+          "line": 25892,
+          "page": "300"
+        },
+        {
+          "sec": "1.4.4",
+          "name": "GuiImageType",
+          "line": 25939,
+          "page": "301"
+        },
+        {
+          "sec": "1.4.5",
+          "name": "GuiMagicDispIDs",
+          "line": 25953,
+          "page": "301"
+        },
+        {
+          "sec": "1.4.6",
+          "name": "GuiMessageBoxOption",
+          "line": 27026,
+          "page": "314"
+        },
+        {
+          "sec": "1.4.7",
+          "name": "GuiMessageBoxResult",
+          "line": 27056,
+          "page": "314"
+        },
+        {
+          "sec": "1.4.8",
+          "name": "GuiMessageBoxType",
+          "line": 27099,
+          "page": "315"
+        },
+        {
+          "sec": "1.4.9",
+          "name": "GuiScrollbarType",
+          "line": 27145,
+          "page": "315"
+        },
+        {
+          "sec": "1.4.10",
+          "name": "GuiTableSelectionType",
+          "line": 27160,
+          "page": "316"
+        }
+      ]
+    },
+    {
+      "section": "2",
+      "title": "SAP GUI Scripting ROT Entry Helper (SapGuiAuto)",
+      "page_range": "317-318",
+      "line_start": 27177,
+      "line_end": 27262
+    },
+    {
+      "section": "3",
+      "title": "SAP GUI Scripting ROT Access Helper (CSapROTWrapper)",
+      "page_range": "319-321",
+      "line_start": 27263,
+      "line_end": 27409
+    }
+  ]
+}

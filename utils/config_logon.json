@@ -20,8 +20,15 @@
       "username": "TANGWENJUN",
       "password": "Pass,1234!",
       "language": "ZH"
+    },
+    "海外S4 QAS": {
+      "connection_name": "海外S4 QAS",
+      "client": "400",
+      "username": "wenjun.tang",
+      "password": "Pass,1234!",
+      "language": "ZH"
     }
   },
   "startup_timeout_seconds": 30.0,
-  "poll_interval_seconds": 0.25
+  "poll_interval_seconds": 0.5
 }

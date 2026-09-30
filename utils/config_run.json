@@ -1,0 +1,18 @@
+{
+	"task_table_path": "Template/RUN/Task_Run_ALL.csv",
+	"log_directory": "logs",
+	"result_path": "results",
+	"input_placeholder": "<Num>",
+	"property_replacements": {
+		"selectContextMenuItem": "selectContextMenuItemByText"
+	},
+	"value_replacements": {
+		".*NEW:REQ_QUERY$": "采购申请"
+	},
+	"status_wait_seconds": 0.2,
+	"status_message_types": ["S", "W", "E", "I", "A"],
+	"error_message_types": ["E", "A"],
+	"status_number_patterns": {
+		"ME21N": "(?<!\\d)(?P<number>\\d{10})(?!\\d)"
+	}
+}

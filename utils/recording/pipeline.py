@@ -10,7 +10,10 @@ import re
 from .models import SessionRecord
 
 
-_VBS_OPERATION_PATTERN = re.compile(r'findById\("(?P<control_id>[^"]+)"\)\.(?P<property>\w+)(?:\s*=\s*|\s+)?(?P<value>.*)$', re.IGNORECASE)
+_VBS_OPERATION_PATTERN = re.compile(
+	r'findById\("(?P<control_id>[^"]+)"\)\.(?P<property>\w+)(?:(?P<assignment>\s*=\s*)(?P<value>.*)|(?:\s+(?P<method_value>.*))?)$',
+	re.IGNORECASE,
+)
 
 
 class RecordingPipeline:
@@ -25,18 +28,30 @@ class RecordingPipeline:
 		self._timeline_file.write_text("", encoding="utf-8")
 
 	def timeline(self, event: str, record: SessionRecord, control_id: str | None = None, property_name: str | None = None, value: str | None = None) -> None:
-		payload: dict[str, str | None] = {"connection": record.connection, "event": event, "session": record.session_name, "control_id": control_id, "property": property_name, "value": value}
+		payload: dict[str, str | None] = {
+			"connection": record.connection,
+			"event": event,
+			"session": record.session_name,
+			"control_id": control_id,
+			"property": property_name,
+			"value": value,
+		}
 		with self._timeline_file.open("a", encoding="utf-8") as stream:
 			json.dump(payload, stream, ensure_ascii=False)
 			stream.write("\n")
 
-	def vbs_operations_in(self, vbs_file: Path) -> list[tuple[str, str, str | None]]:
-		operations: list[tuple[str, str, str | None]] = []
+	def vbs_operations_in(self, vbs_file: Path) -> list[tuple[str, str, str | list[str] | None]]:
+		operations: list[tuple[str, str, str | list[str] | None]] = []
 		for line in self._read_vbs_lines(vbs_file):
 			match = _VBS_OPERATION_PATTERN.search(line)
 			if match is not None:
-				value = match.group("value").strip().strip('"')
-				operations.append((match.group("control_id"), match.group("property"), value or None))
+				if match.group("assignment") is not None:
+					value = match.group("value").strip().strip('"')
+				else:
+					raw_value = match.group("method_value")
+					values = next(csv.reader([raw_value])) if raw_value else []
+					value = values if len(values) == 2 else raw_value.strip().strip('"') if raw_value else None
+				operations.append((match.group("control_id"), match.group("property"), value))
 		return operations
 
 	def finalize(self) -> None:

@@ -408,14 +408,13 @@ class SapTimelineRunner:
 			try:
 				if not bool(getattr(session, "Busy", False)):
 					return
-			except Exception as error:
-				raise RuntimeError(
-					f"无法读取连接 {recorded_connection!r} 的会话 {session_id!r} Busy 状态"
-				) from error
-		raise TimeoutError(
-			f"连接 {recorded_connection!r} 的会话 {session_id!r} 在 "
-			f"{self._config.session_ready_timeout_seconds} 秒内仍处于忙碌状态"
-		)
+			except Exception:
+				break
+		else:
+			raise TimeoutError(
+				f"连接 {recorded_connection!r} 的会话 {session_id!r} 在 "
+				f"{self._config.session_ready_timeout_seconds} 秒内仍处于忙碌状态"
+			)
 
 	def _session_for(self, recorded_connection: str, session_id: str | None) -> Any:
 		if session_id is None:
@@ -473,9 +472,11 @@ class SapTimelineRunner:
 
 	def _log_status(self, task_name: str, group: str, step: int, session: Any, detail_name: str) -> None:
 		status = self._read_status(session)
+		if status is None or not status.message_type:
+			return
 		message = (
 			f"任务 {task_name}，步骤 {step} 状态: "
-			f"类型={status.message_type or '无'}，"
+			f"类型={status.message_type}，"
 			f"内容={status.text or '无'}，参数={list(status.parameters) or '无'}，"
 			f"弹窗={status.is_popup if status.is_popup is not None else '无'}"
 		)
@@ -487,8 +488,11 @@ class SapTimelineRunner:
 		self._capture_number(task_name, status, detail_name)
 
 	@staticmethod
-	def _read_status(session: Any) -> StatusMessage:
-		status_bar = session.findById("wnd[0]/sbar")
+	def _read_status(session: Any) -> StatusMessage | None:
+		try:
+			status_bar = session.findById("wnd[0]/sbar")
+		except Exception:
+			return None
 		parameters = tuple(
 			str(getattr(status_bar, f"MessageParameter{index}", ""))
 			for index in range(8)

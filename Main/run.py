@@ -419,7 +419,6 @@ class SapTimelineRunner:
 		message = (
 			f"任务 {task_name}，GP={group}，步骤 {step} 状态: "
 			f"类型={status.message_type or '无'}，"
-			f"消息={status.message_id or '无'}-{status.message_number or '无'}，"
 			f"内容={status.text or '无'}，参数={list(status.parameters) or '无'}，"
 			f"弹窗={status.is_popup if status.is_popup is not None else '无'}"
 		)
@@ -492,27 +491,33 @@ def open_timeline_sessions(
 	return sessions
 
 
-def close_timeline_sessions(sessions: dict[str, Any], logger: MultiLevelLogger) -> None:
+def close_timeline_sessions(
+	sessions: dict[str, Any],
+	logger: MultiLevelLogger,
+	suppress_warnings: bool = False,
+) -> None:
 	"""Close every SAP session created for one GP without masking its execution error."""
 	for recorded_connection, session in sessions.items():
 		try:
 			session.findById("wnd[0]").close()
 		except Exception as error:
-			logger.log_main(
-				"warning",
-				f"SAP 连接 {recorded_connection} 主窗口关闭失败或已关闭: {error}",
-				"main",
-			)
+			if not suppress_warnings:
+				logger.log_main(
+					"warning",
+					f"SAP 连接 {recorded_connection} 主窗口关闭失败或已关闭: {error}",
+					"main",
+				)
 	for recorded_connection, session in sessions.items():
 		try:
 			session.findById("wnd[1]/usr/btnSPOP-OPTION1").press()
 			logger.log_main("info", f"SAP 连接 {recorded_connection} 会话已关闭", "main")
 		except Exception as error:
-			logger.log_main(
-				"warning",
-				f"SAP 连接 {recorded_connection} 关闭确认失败或无需确认: {error}",
-				"main",
-			)
+			if not suppress_warnings:
+				logger.log_main(
+					"warning",
+					f"SAP 连接 {recorded_connection} 关闭确认失败或无需确认: {error}",
+					"main",
+				)
 
 
 def run(config_path: str | Path = DEFAULT_CONFIG_PATH) -> None:
@@ -527,16 +532,18 @@ def run(config_path: str | Path = DEFAULT_CONFIG_PATH) -> None:
 		try:
 			for group, values in load_input_groups(task.inputs_path).items():
 				sessions: dict[str, Any] = {}
+				group_completed = False
 				try:
 					open_timeline_sessions((events,), logger, sessions)
 					runner = SapTimelineRunner(config, logger, sessions)
 					runner.run_task_group(task, group, bind_inputs(events, values, config))
+					group_completed = True
 				except Exception as error:
 					message = f"任务 {task.task_name}，GP={group} 执行失败，继续下一 GP: {error}"
 					logger.log_main("error", message, "main")
 					logger.log_error(message, "error")
 				finally:
-					close_timeline_sessions(sessions, logger)
+					close_timeline_sessions(sessions, logger, suppress_warnings=group_completed)
 		finally:
 			logger.close_all()
 

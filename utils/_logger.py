@@ -244,7 +244,7 @@ class MultiLevelLogger:
         """
         logger = self.get_error_logger(filename)
         safe_message = str(message)
-        logger.error(f"{safe_message}\n\n")
+        logger.error(f"{safe_message}")
     
     def log_detail(self, filename: str, level: str, message: str):
         """

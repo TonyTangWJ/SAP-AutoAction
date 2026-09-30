@@ -7,6 +7,14 @@ from datetime import datetime, timezone
 from .models import SessionRecord, SessionState
 
 
+def session_is_ready(session: object) -> bool:
+	"""Return whether SAP GUI accepts scripting calls for a session."""
+	try:
+		return not bool(getattr(session, "Busy"))
+	except Exception:
+		return False
+
+
 def utc_now() -> str:
 	"""Return an ISO-8601 UTC timestamp suitable for artifacts."""
 	return datetime.now(timezone.utc).isoformat(timespec="seconds")

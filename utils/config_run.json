@@ -9,7 +9,7 @@
 	"value_replacements": {
 		".*NEW:REQ_QUERY$": "采购申请"
 	},
-	"status_wait_seconds": 0.2,
+	"session_ready_timeout_seconds": 30.0,
 	"status_message_types": ["S", "W", "E", "I", "A"],
 	"error_message_types": ["E", "A"],
 	"status_number_patterns": {

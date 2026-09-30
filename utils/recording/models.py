@@ -24,6 +24,7 @@ class RuntimeSession:
 	runtime_key: str
 	connection_key: str
 	connection_name: str
+	session_index: int
 	session_name: str
 	connection: Any
 	session: Any

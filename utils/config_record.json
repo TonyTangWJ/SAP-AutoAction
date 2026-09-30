@@ -1,5 +1,4 @@
 {
 	"server_name": "海外S4 QAS",
-	"record_directory": "Recordings",
-	"poll_interval_seconds": 1.5
+	"record_directory": "Recordings"
 }

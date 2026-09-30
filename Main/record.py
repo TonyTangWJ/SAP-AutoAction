@@ -29,7 +29,6 @@ class RecordConfig:
 
 	server_name: str
 	record_directory: Path
-	poll_interval_seconds: float = 1.0
 
 
 def _resolve_directory(value: object, name: str) -> Path:
@@ -54,18 +53,11 @@ def load_config(config_path: str | Path = DEFAULT_CONFIG_PATH) -> RecordConfig:
 	server_name = configuration.get("server_name")
 	if not isinstance(server_name, str) or not server_name.strip():
 		raise ValueError("config_record.json 必须且只能填写一个非空 server_name")
-	try:
-		poll_interval_seconds = float(configuration.get("poll_interval_seconds", 1.0))
-	except (TypeError, ValueError) as error:
-		raise ValueError("config_record.json 的 poll_interval_seconds 必须是数字") from error
-	if poll_interval_seconds <= 0:
-		raise ValueError("config_record.json 的 poll_interval_seconds 必须大于 0")
 	return RecordConfig(
 		server_name=server_name.strip(),
 		record_directory=_resolve_directory(
 			configuration.get("record_directory"), "record_directory"
 		),
-		poll_interval_seconds=poll_interval_seconds,
 	)
 
 
@@ -114,7 +106,6 @@ def record(config_path: str | Path = DEFAULT_CONFIG_PATH) -> Path | None:
 	controller = RecorderController(
 		application=application,
 		task_directory=config.record_directory / task_name,
-		poll_interval_seconds=config.poll_interval_seconds,
 	)
 	return controller.run()
 

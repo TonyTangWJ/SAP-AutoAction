@@ -5,11 +5,11 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import shutil
-import time
 from typing import Any
 
 from .models import RuntimeSnapshot, ScanDelta, SessionRecord, SessionState
 from .pipeline import RecordingPipeline
+from .recorder import session_is_ready
 from .registry import SessionRegistry
 from .scanner import SapRuntimeScanner
 
@@ -17,14 +17,11 @@ from .scanner import SapRuntimeScanner
 class RecorderController:
 	"""Coordinates scanner, lifecycle registry, and artifact pipeline."""
 
-	def __init__(self, application: Any, task_directory: Path, poll_interval_seconds: float) -> None:
-		if poll_interval_seconds <= 0:
-			raise ValueError("poll_interval_seconds 必须大于 0")
+	def __init__(self, application: Any, task_directory: Path) -> None:
 		self._application = application
 		self._scanner = SapRuntimeScanner(application)
 		self._pipeline = RecordingPipeline(task_directory)
 		self._registry = SessionRegistry(self._pipeline.sessions_directory)
-		self._poll_interval_seconds = poll_interval_seconds
 		app_data = os.environ.get("APPDATA")
 		if not app_data:
 			raise RuntimeError("未设置 APPDATA，无法定位 SAP GUI Scripts 目录")
@@ -45,10 +42,10 @@ class RecorderController:
 				if delta.current.connections:
 					managed_any_connection = True
 				self._apply_delta(delta)
+				self._start_ready_recorders()
 				self._record_vbs_changes()
 				if managed_any_connection and not delta.current.connections:
 					break
-				time.sleep(self._poll_interval_seconds)
 		finally:
 			self._stop_all_open_sessions()
 			self._move_recording_files()
@@ -59,16 +56,21 @@ class RecorderController:
 		for runtime_session in delta.created_sessions:
 			record = self._registry.discover(runtime_session)
 			self._pipeline.timeline("session_created", record)
-			try:
-				self._registry.recorder_for(record).start()
-			except RuntimeError:
-				self._pipeline.timeline("session_closed", record)
 		for runtime_session in delta.closed_sessions:
 			record = self._registry.close(runtime_session.runtime_key)
 			if record is None:
 				continue
 			self._stop_record(record)
 			self._pipeline.timeline("session_closed", record)
+
+	def _start_ready_recorders(self) -> None:
+		for record in self._registry.records:
+			if record.state is not SessionState.DISCOVERED or not session_is_ready(record.session_reference):
+				continue
+			try:
+				self._registry.recorder_for(record).start()
+			except RuntimeError:
+				self._pipeline.timeline("session_closed", record)
 
 	def _stop_all_open_sessions(self) -> None:
 		for record in self._registry.records:

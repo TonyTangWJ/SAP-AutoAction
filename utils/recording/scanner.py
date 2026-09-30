@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .models import RuntimeConnection, RuntimeSession, RuntimeSnapshot, ScanDelta
+from .recorder import session_is_ready
 
 
 def _string_property(component: Any, property_name: str, fallback: str) -> str:
@@ -58,11 +59,30 @@ class SapRuntimeScanner:
 			for session_index in range(session_count):
 				try:
 					session = connection.Children(session_index)
+					if not session_is_ready(session):
+						previous_session = self._previous_session_at(connection_key, session_index)
+						if previous_session is not None:
+							sessions[previous_session.runtime_key] = previous_session
+						continue
 					session_key = _string_property(session, "Id", "")
 				except Exception:
 					continue
 				if not session_key:
 					continue
 				runtime_key = f"{connection_key}|{session_key}"
-				sessions[runtime_key] = RuntimeSession(runtime_key, connection_key, connection_name, session_key, connection, session)
+				sessions[runtime_key] = RuntimeSession(
+					runtime_key,
+					connection_key,
+					connection_name,
+					session_index,
+					session_key,
+					connection,
+					session,
+				)
 		return RuntimeSnapshot(connections=connections, sessions=sessions)
+
+	def _previous_session_at(self, connection_key: str, session_index: int) -> RuntimeSession | None:
+		for session in self._previous.sessions.values():
+			if session.connection_key == connection_key and session.session_index == session_index:
+				return session
+		return None

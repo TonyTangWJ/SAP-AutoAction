@@ -28,6 +28,7 @@ class RecorderController:
 		self._sap_scripts_directory = Path(app_data) / "SAP" / "SAP GUI" / "Scripts"
 		self._recorded_control_counts: dict[str, int] = {}
 		self._vbs_signatures: dict[str, tuple[int, int]] = {}
+		self._skip_first_operation_ids: set[str] = set()
 
 	@property
 	def task_directory(self) -> Path:
@@ -68,6 +69,9 @@ class RecorderController:
 			if record.state is not SessionState.DISCOVERED or not session_is_ready(record.session_reference):
 				continue
 			try:
+				if record.session_reference.findById("wnd[0]/usr/pwdRSYST-BCODE", False) is not None:
+					self._skip_first_operation_ids.add(record.record_id)
+					continue
 				self._registry.recorder_for(record).start()
 			except RuntimeError:
 				self._pipeline.timeline("session_closed", record)
@@ -94,6 +98,9 @@ class RecorderController:
 			operations = self._pipeline.vbs_operations_in(vbs_file)
 			previous_count = self._recorded_control_counts.get(current_record.record_id, 0)
 			new_operations = operations[previous_count:]
+			if new_operations and current_record.record_id in self._skip_first_operation_ids:
+				new_operations = new_operations[1:]
+				self._skip_first_operation_ids.remove(current_record.record_id)
 			if new_operations:
 				for control_id, property_name, value in new_operations:
 					self._pipeline.timeline("recording", current_record, control_id, property_name, value)

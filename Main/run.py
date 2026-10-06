@@ -354,23 +354,40 @@ class SapTimelineRunner:
 			default=None,
 		)
 		for step, event in enumerate(events, start=1):
-			if event.event != "recording":
-				continue
 			try:
-				self._register_session(event.connection, event.session)
-				session = self._session_for(event.connection, event.session)
-				self._execute_event(session, event)
-				if step == last_recording_step:
+				if event.event == "session_created":
+					if event.session is None:
+						raise RuntimeError(f"连接 {event.connection!r} 的 session_created 事件缺少 session")
+					if event.connection not in self._connections:
+						server_name = re.sub(r"_\d{4}$", "", event.connection)
+						self._logger.log_main(
+							"info",
+							f"正在登录 SAP 连接 {event.connection}（系统: {server_name}）",
+							"main",
+						)
+						_, connection, session = logon(server_name)
+						self._connections[event.connection] = connection
+						self._sessions[(event.connection, event.session)] = session
+						self._logger.log_main("info", f"SAP 连接 {event.connection} 登录完成", "main")
 					continue
-				self._wait_until_ready(session, event.connection, event.session)
-				self._log_status(task.task_name, group, step, session, detail_name)
+				if event.event == "session_closed":
+					continue
+				if event.event == "recording":
+					self._register_session(event.connection, event.session)
+					session = self._session_for(event.connection, event.session)
+					self._execute_event(session, event)
+					if step == last_recording_step:
+						continue
+					self._wait_until_ready(session, event.connection, event.session)
+					self._log_status(task.task_name, group, step, session, detail_name)
 			except Exception as error:
-				message = f"任务 {task.task_name}，GP={group}，步骤 {step} 执行失败: {error}"
-				detail_message = f"任务 {task.task_name}，步骤 {step} 执行失败: {error}"
-				self._logger.log_main("error", message, "main")
-				self._logger.log_detail(detail_name, "error", detail_message)
-				self._logger.log_error(f"[{detail_name}] {message}", "error")
-				raise RuntimeError(message) from error
+				message = (
+					f"任务 {task.task_name}，GP={group}，步骤 {step} 执行失败: "
+					f"事件={event.event}，连接={event.connection}，会话={event.session or '无'}，"
+					f"控件={event.control_id or '无'}，属性={event.property_name or '无'}；{error}"
+				)
+				self._logger.log_main_detail_error(message, "main", detail_name, error_filename="error")
+				raise
 		self._logger.log_main("info", f"任务 {task.task_name}，GP={group} 执行完成", "main")
 		self._logger.log_detail(detail_name, "info", f"任务 {task.task_name} 执行完成")
 
@@ -536,35 +553,6 @@ def _session_index(session_id: str) -> int:
 	return int(match.group(1))
 
 
-def open_timeline_sessions(
-	timelines: Iterable[Iterable[TimelineEvent]],
-	logger: MultiLevelLogger,
-	sessions: dict[tuple[str, str], Any],
-	connections: dict[str, Any],
-) -> dict[tuple[str, str], Any]:
-	"""Log in once for each recorded connection and retain its returned SAP session."""
-	for events in timelines:
-		for event in events:
-			if event.event != "recording":
-				continue
-			if event.connection in connections:
-				continue
-			if event.session is None:
-				raise ValueError(f"连接 {event.connection!r} 的首个事件缺少 session")
-			server_name = re.sub(r"_\d{4}$", "", event.connection)
-			logger.log_main("info", f"正在登录 SAP 连接 {event.connection}（系统: {server_name}）", "main")
-			try:
-				_, connection, session = logon(server_name)
-			except Exception as error:
-				message = f"无法登录 SAP 连接 {event.connection}（系统: {server_name}）: {error}"
-				logger.log_error(message, "error")
-				raise RuntimeError(message) from error
-			connections[event.connection] = connection
-			sessions[(event.connection, event.session)] = session
-			logger.log_main("info", f"SAP 连接 {event.connection} 登录完成", "main")
-	return sessions
-
-
 def close_timeline_sessions(
 	sessions: dict[tuple[str, str], Any],
 	logger: MultiLevelLogger,
@@ -609,7 +597,6 @@ def run(config_path: str | Path = DEFAULT_CONFIG_PATH) -> None:
 				connections: dict[str, Any] = {}
 				group_completed = False
 				try:
-					open_timeline_sessions((events,), logger, sessions, connections)
 					runner = SapTimelineRunner(config, logger, sessions, connections)
 					runner.run_task_group(task, group, bind_inputs(events, values, config))
 					group_completed = True

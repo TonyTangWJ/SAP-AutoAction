@@ -1,30 +1,9 @@
 {
   "servers": {
-    "ECC DEV": {
-      "connection_name": "ECC DEV",
-      "client": "130",
-      "username": "TANGWENJUN",
-      "password": "Pass,1234!",
-      "language": "ZH"
-    },
-    "海外S4 DEV": {
-      "connection_name": "海外S4 DEV",
-      "client": "100",
-      "username": "wenjun.tang",
-      "password": "Pass,1234!",
-      "language": "ZH"
-    },
-    "ECC QAS": {
-      "connection_name": "ECC QAS",
-      "client": "200",
-      "username": "TANGWENJUN",
-      "password": "Pass,1234!",
-      "language": "ZH"
-    },
-    "海外S4 QAS": {
-      "connection_name": "海外S4 QAS",
-      "client": "400",
-      "username": "wenjun.tang",
+    "S4 ACN DEMO": {
+      "connection_name": "S4 ACN DEMO",
+      "client": "401",
+      "username": "wenjun.a.tan",
       "password": "Pass,1234!",
       "language": "ZH"
     }

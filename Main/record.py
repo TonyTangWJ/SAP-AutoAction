@@ -125,6 +125,13 @@ def _move_recording_file(record_directory: Path) -> int:
 	return moved_files
 
 
+def _remove_sessions_directory(record_directory: Path) -> None:
+	"""Delete temporary native VBS files after the recording has been saved."""
+	sessions_directory = record_directory / "sessions"
+	if sessions_directory.exists():
+		shutil.rmtree(sessions_directory)
+
+
 def main() -> int:
 	"""运行 SAP 操作录制工具。"""
 	try:
@@ -137,8 +144,9 @@ def main() -> int:
 	else:
 		try:
 			_move_recording_file(record_file)
+			_remove_sessions_directory(record_file)
 		except (OSError, RuntimeError) as error:
-			print(f"无法移动 SAP 原生录制文件: {error}", file=sys.stderr)
+			print(f"无法整理 SAP 原生录制文件: {error}", file=sys.stderr)
 			return 1
 		print(f"录制完成: {record_file}")
 	return 0

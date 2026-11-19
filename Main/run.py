@@ -191,10 +191,12 @@ def load_tasks(task_table_path: Path) -> list[TaskDefinition]:
 	for row_number, row in enumerate(rows, start=2):
 		try:
 			task_name = _required_csv_value(row, "task_name", task_table_path, row_number)
-			timeline_path = _task_path(row, "timeline_path", task_table_path, row_number)
-			inputs_path = _task_path(row, "inputs_path", task_table_path, row_number)
+			parent_directory = _task_path(row, "parent_file_path", task_table_path, row_number)
 		except KeyError as error:
 			raise ValueError(f"任务配置表缺少列: {error.args[0]}") from error
+		function_directory = parent_directory / task_name
+		timeline_path = function_directory / "timeline.jsonl"
+		inputs_path = function_directory / "inputs.csv"
 		tasks.append(TaskDefinition(task_name, timeline_path, inputs_path))
 	return tasks
 

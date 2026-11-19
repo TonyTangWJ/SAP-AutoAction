@@ -1,2 +1,2 @@
-task_name,timeline_path,inputs_path
-TEST,Recordings\TEST\timeline.jsonl,Recordings\TEST\inputs.csv
+task_name,parent_file_path
+T0001,Recordings

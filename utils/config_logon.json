@@ -1,9 +1,9 @@
 {
   "servers": {
-    "S4 ACN DEMO": {
-      "connection_name": "S4 ACN DEMO",
-      "client": "401",
-      "username": "wenjun.a.tan",
+    "S4 DEV": {
+      "connection_name": "S4 DEV",
+      "client": "230",
+      "username": "DDA001",
       "password": "Pass,1234!",
       "language": "ZH"
     }

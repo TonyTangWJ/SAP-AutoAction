@@ -11,7 +11,7 @@ import time
 from typing import Any
 
 
-DEFAULT_CONFIG_PATH = Path(__file__).resolve().with_name("config_logon.json")
+DEFAULT_CONFIG_PATH = Path(__file__).resolve().with_name("config_SYS.json")
 
 
 @dataclass(frozen=True)

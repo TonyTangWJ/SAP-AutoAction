@@ -1,4 +1,4 @@
-"""Execute recorded SAP GUI timelines with CSV input groups."""
+"""Execute CSV input groups with shared SAP sessions and a home reset per GP."""
 
 from __future__ import annotations
 
@@ -348,11 +348,19 @@ class SapTimelineRunner:
 		self._connections = connections
 		self._last_number: str | None = None
 
-	def run_task_group(self, task: TaskDefinition, group: str, events: list[TimelineEvent]) -> None:
+	def run_task_group(
+		self,
+		task: TaskDefinition,
+		group: str,
+		events: list[TimelineEvent],
+	) -> None:
+		"""Replay a GP, logging on unseen connection IDs and ignoring recorded exits."""
 		detail_name = f"{task.task_name}_GP{group}"
 		self._logger.log_main("info", f"开始执行任务 {task.task_name}，GP={group}", "main")
 		self._logger.log_detail(detail_name, "info", f"开始执行任务 {task.task_name}")
 		self._last_number = None
+		initialized_sessions: set[tuple[str, str | None]] = set()
+		closing_sessions: set[tuple[str, str | None]] = set()
 		last_recording_step = max(
 			(step for step, event in enumerate(events, start=1) if event.event == "recording"),
 			default=None,
@@ -377,8 +385,24 @@ class SapTimelineRunner:
 				if event.event == "session_closed":
 					continue
 				if event.event == "recording":
+					key = (event.connection, event.session)
+					if event.control_id == "wnd[0]" and event.property_name == "close":
+						closing_sessions.add(key)
+					# Exit confirmations belong to batch cleanup, not GP playback.
+					if key in closing_sessions:
+						continue
 					self._register_session(event.connection, event.session)
 					session = self._session_for(event.connection, event.session)
+					if key not in initialized_sessions:
+						self._logger.log_detail(
+							detail_name, "info",
+							f"连接 {event.connection}，会话 {event.session}：执行 /N 返回首页",
+						)
+						self._wait_until_ready(session, event.connection, event.session)
+						session.findById("wnd[0]/tbar[0]/okcd").text = "/N"
+						session.findById("wnd[0]").sendVKey(0)
+						self._wait_until_ready(session, event.connection, event.session)
+						initialized_sessions.add(key)
 					self._execute_event(session, event)
 					if step == last_recording_step:
 						continue
@@ -558,18 +582,19 @@ def _session_index(session_id: str) -> int:
 
 
 def run(config_path: str | Path = DEFAULT_CONFIG_PATH) -> None:
-	"""Run every configured task for every GP group in the task table."""
+	"""Reuse connections by full ID and close all sessions after the final GP."""
 	config = load_config(config_path)
 	task_events = [
-		(task, load_timeline(task.timeline_path))
+		(task, load_timeline(task.timeline_path), load_input_groups(task.inputs_path))
 		for task in load_tasks(config.task_table_path)
 	]
-	for task, events in task_events:
+	sessions: dict[tuple[str, str], Any] = {}
+	connections: dict[str, Any] = {}
+	for task_index, (task, events, groups) in enumerate(task_events):
 		logger = MultiLevelLogger(str(config.log_directory), task.task_name)
+		group_completed = False
 		try:
-			for group, values in load_input_groups(task.inputs_path).items():
-				sessions: dict[tuple[str, str], Any] = {}
-				connections: dict[str, Any] = {}
+			for group, values in groups.items():
 				group_completed = False
 				try:
 					runner = SapTimelineRunner(config, logger, sessions, connections)
@@ -579,10 +604,12 @@ def run(config_path: str | Path = DEFAULT_CONFIG_PATH) -> None:
 					message = f"任务 {task.task_name}，GP={group} 执行失败，继续下一 GP: {error}"
 					logger.log_main("error", message, "main")
 					logger.log_error(message, "error")
-				finally:
-					close_timeline_sessions(sessions, logger, suppress_warnings=group_completed)
 		finally:
-			logger.close_all()
+			try:
+				if task_index == len(task_events) - 1:
+					close_timeline_sessions(sessions, logger, suppress_warnings=group_completed)
+			finally:
+				logger.close_all()
 
 
 def main() -> int:

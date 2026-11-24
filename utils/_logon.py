@@ -175,4 +175,3 @@ class SapLogon:
 def logon(server_name: str) -> tuple[Any, Any, Any]:
 	"""使用默认配置登录 SAP，并返回 application、连接和 GUI 会话。"""
 	return SapLogon().logon(server_name)
-

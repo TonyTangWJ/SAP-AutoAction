@@ -10,7 +10,7 @@ def close_timeline_sessions(
 	logger: MultiLevelLogger,
 	suppress_warnings: bool = False,
 ) -> None:
-	"""Close every SAP session created for one GP without masking its execution error."""
+	"""Close shared SAP sessions after the batch without masking its execution error."""
 	for (recorded_connection, _), session in sessions.items():
 		try:
 			session.findById("wnd[0]").close()

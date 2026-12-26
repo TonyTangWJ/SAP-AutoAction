@@ -2,9 +2,9 @@
   "servers": {
     "S4 DEV": {
       "connection_name": "S4 DEV",
-      "client": "230",
-      "username": "DDA001",
-      "password": "Pass,1234!",
+      "client": "100",
+      "username": "TonyTangWJ",
+      "password": "Passwordxxx",
       "language": "ZH"
     }
   },

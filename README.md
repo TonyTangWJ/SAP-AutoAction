@@ -108,4 +108,8 @@ Recordings/              录制任务数据
 - **运行时找不到任务文件**：检查任务表中的 `task_name`、`parent_file_path` 和配置文件中的路径。
 - **输入数量不匹配**：检查 `inputs.csv` 的文本值数量是否与 `timeline.jsonl` 中的文本输入事件一致。
 
+### 许可证
+
+本项目采用 MIT License，详见 [LICENSE](LICENSE)。
+
 

@@ -107,3 +107,7 @@ Recordings/              Recorded task data
 - **SAP GUI Scripting is unavailable**: Confirm Scripting is permitted in SAP GUI and on the SAP server, and check your account permissions.
 - **Task files cannot be found**: Check `task_name`, `parent_file_path`, and the paths in the configuration.
 - **Input count mismatch**: Make sure the number of text values in `inputs.csv` matches the text-input events in `timeline.jsonl`.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
